@@ -121,6 +121,19 @@
     .answer.no:hover { border-color: var(--bad); background: var(--bad-soft); }
     .notice { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; margin-top: 12px; font-size: 0.9rem; }
 
+    .notif-box { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-top: 16px; background: #fff; }
+    .notif-box .row { margin-top: 8px; }
+    .btn.sm { padding: 7px 12px; font-size: 0.9rem; }
+    .status-on { color: var(--accent); font-weight: 600; }
+    .status-off { color: var(--warn); font-weight: 600; }
+    .status-bad { color: var(--bad); font-weight: 600; }
+    .counter { font-size: 0.85rem; color: var(--muted); text-align: right; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .counter.ok { color: var(--accent); font-weight: 600; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    details.recall-log { margin-top: 4px; }
+    details.recall-log summary { cursor: pointer; color: var(--accent); font-size: 0.88rem; }
+    details.recall-log p { margin: 6px 0 0; white-space: pre-wrap; }
+
     .break-clock { font-size: 3rem; font-weight: 700; font-variant-numeric: tabular-nums; margin: 6px 0 14px; color: var(--accent); }
 
     .end-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
@@ -173,7 +186,7 @@
 
     <section id="solution">
       <h2>The Solution</h2>
-      <p>Write down what you want to finish, then work in focused blocks (30 minutes by default). When a block ends you hear a chime and answer one question: <strong>were you on task?</strong> Yes earns your full break, mostly earns half, and no restarts the block. Your answers build a history so you can see when and why you drift.</p>
+      <p>Write down what you want to finish, then work in focused blocks (30 minutes by default). When a block ends you hear a chime and answer one question: <strong>were you on task?</strong> Yes earns your full break, mostly earns half, and no restarts the block. When you finish, you write down what you learned from memory before wrapping up. Your answers build a history so you can see when and why you drift.</p>
 
       <div class="app" aria-live="polite">
 
@@ -209,8 +222,15 @@
 
           <p class="err" id="setupErr"></p>
           <button type="button" class="btn primary big" id="startBtn">Lock in</button>
-          <p class="muted small" id="notifHint">When you lock in, your browser will ask to send notifications. Allow it so you get pinged when a block ends, even while you're working in another tab.</p>
-          <button type="button" class="btn link small" id="testChime">Test the chime</button>
+          <div class="notif-box">
+            <div><strong>Notifications:</strong> <span id="notifStatus">checking…</span></div>
+            <div class="row">
+              <button type="button" class="btn sm" id="notifOn">Turn on notifications</button>
+              <button type="button" class="btn sm" id="notifTest">Send a test notification</button>
+              <button type="button" class="btn link small" id="testChime">Test the chime</button>
+            </div>
+            <p class="muted small" id="notifHelp" style="margin:8px 0 0"></p>
+          </div>
         </div>
 
         <!-- WORK -->
@@ -258,6 +278,19 @@
             <button type="button" class="btn primary" id="skipBreak">Skip break, start next block</button>
             <button type="button" class="btn" id="endEarly2">Wrap up session</button>
           </div>
+        </div>
+
+        <!-- RECALL -->
+        <div id="v-recall" class="hidden">
+          <h3>Before you wrap up: what did you learn?</h3>
+          <p>Close your notes. From memory, write what you just studied: the main ideas, key terms, how things connect. Pretend you're explaining it to a friend.</p>
+          <textarea id="recallText" rows="7" maxlength="4000" placeholder="Without looking: what do you remember?"></textarea>
+          <div class="counter" id="recallCount">0 / 15 words</div>
+          <div id="recallRateBox">
+            <label class="field">Now check your notes. How much did you remember? <span class="muted small">(optional)</span></label>
+            <div class="row" id="rateChips"></div>
+          </div>
+          <button type="button" class="btn primary big" id="recallNext" disabled>Next: mark your tasks</button>
         </div>
 
         <!-- WRAP-UP -->
@@ -312,7 +345,10 @@
     const DEFAULT_TITLE = 'Lock In — Study Checker';
     const LABELS = ['Between classes', 'Library', 'Late night', 'Other'];
     const REASONS = ['Phone', 'Word games', 'Social media', 'Snack / food', 'Talking to someone', 'Other'];
-    const VIEWS = ['setup', 'work', 'checkin', 'reason', 'break', 'end', 'summary'];
+    const VIEWS = ['setup', 'work', 'checkin', 'reason', 'break', 'recall', 'end', 'summary'];
+    const RATINGS = ['Got it all', 'Got most of it', 'Missed a lot'];
+    const MIN_WORDS = 15;
+    const wordCount = s => (s || '').trim().split(/\s+/).filter(Boolean).length;
 
     const $ = s => document.querySelector(s);
     const $$ = s => [...document.querySelectorAll(s)];
@@ -362,13 +398,51 @@
         o.start(t); o.stop(t + 1);
       });
     }
-    function notify(title, body) {
+    // Service worker = system notifications that also work on Android Chrome,
+    // stay on screen until you click them, and bring this tab back.
+    let swReg = null;
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => {});
+    }
+    const canNotify = () => 'Notification' in window;
+    async function notify(title, body) {
+      if (!canNotify() || Notification.permission !== 'granted') return false;
+      const opts = { body, tag: 'lockin', renotify: true, requireInteraction: true, vibrate: [200, 100, 200, 100, 300] };
       try {
-        if ('Notification' in window && Notification.permission === 'granted') {
-          const n = new Notification(title, { body, tag: 'lockin', renotify: true });
-          n.onclick = () => { window.focus(); n.close(); };
-        }
+        const reg = swReg || (navigator.serviceWorker && await navigator.serviceWorker.getRegistration());
+        if (reg) { await reg.showNotification(title, opts); return true; }
       } catch {}
+      try {
+        const n = new Notification(title, opts);
+        n.onclick = () => { window.focus(); n.close(); };
+        return true;
+      } catch { return false; }
+    }
+    async function askPermission() {
+      if (!canNotify()) return;
+      if (Notification.permission === 'default') { try { await Notification.requestPermission(); } catch {} }
+      paintNotif();
+    }
+    function paintNotif() {
+      const st = $('#notifStatus'), help = $('#notifHelp'), on = $('#notifOn'), test = $('#notifTest');
+      if (!canNotify()) {
+        st.className = 'status-bad'; st.textContent = 'Not supported in this browser';
+        help.textContent = 'On iPhone, notifications only work if you add this site to your Home Screen (Share → Add to Home Screen) and open it from there. You\'ll still hear the chime while the tab is open.';
+        on.classList.add('hidden'); test.classList.add('hidden'); return;
+      }
+      const p = Notification.permission;
+      on.classList.toggle('hidden', p !== 'default');
+      test.classList.toggle('hidden', p !== 'granted');
+      if (p === 'granted') {
+        st.className = 'status-on'; st.textContent = 'On';
+        help.textContent = 'You\'ll get a pop-up when each block or break ends, as long as this tab stays open (it can be in the background). Not seeing the test? Check that your computer\'s Do Not Disturb / Focus mode is off and your browser is allowed to show notifications in system settings.';
+      } else if (p === 'denied') {
+        st.className = 'status-bad'; st.textContent = 'Blocked';
+        help.textContent = 'To fix: click the icon just left of the web address, find Notifications, set it to Allow, then reload this page.';
+      } else {
+        st.className = 'status-off'; st.textContent = 'Off';
+        help.textContent = 'Turn these on so you get pinged when a block ends, even while you\'re working in another tab or app.';
+      }
     }
 
     // ---------- setup ----------
@@ -389,11 +463,7 @@
       if (![30, 60, 90, 120].includes(planned)) $('#customLen').value = planned;
       $('#workMin').value = settings.workMin;
       $('#breakMin').value = settings.breakMin;
-      if ('Notification' in window && Notification.permission === 'denied') {
-        $('#notifHint').textContent = 'Notifications are blocked for this site, so you\'ll only get the chime. Keep this tab open (it can be in the background).';
-      } else if ('Notification' in window && Notification.permission === 'granted') {
-        $('#notifHint').textContent = 'Notifications are on. You\'ll get pinged when a block ends, even in another tab.';
-      }
+      paintNotif();
       paintChips();
     }
 
@@ -408,7 +478,7 @@
       settings = { ...settings, plannedMin: planned, workMin, breakMin, label };
       store(K.settings, settings);
       initAudio();
-      if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+      askPermission();
       const now = Date.now();
       active = { start: now, label, plannedMin: planned, workMin, breakMin, tasks, checkins: [], block: 1,
                  phase: 'work', phaseStart: now, phaseEnd: now + workMin * 60000 };
@@ -450,13 +520,18 @@
       if (timeUp()) return toEnd();
       nextBlock();
     }
-    function toEnd() { active.phase = 'end'; save(); render(); }
+    function toEnd() {
+      active.recall = active.recall || { text: '', rating: null };
+      active.phase = 'recall'; save(); render();
+      $('#recallText').focus();
+    }
     function wrapUpEarly() { if (confirm('Wrap up this session now?')) toEnd(); }
 
     function saveSession() {
       const rec = { id: active.start, start: active.start, end: Date.now(), label: active.label,
                     plannedMin: active.plannedMin, workMin: active.workMin, breakMin: active.breakMin,
-                    tasks: active.tasks, checkins: active.checkins, note: $('#endNote').value.trim() };
+                    tasks: active.tasks, checkins: active.checkins, note: $('#endNote').value.trim(),
+                    recall: active.recall || null };
       sessions.push(rec);
       store(K.sessions, sessions);
       active = null; save();
@@ -472,6 +547,9 @@
       if (active.phase === 'work' || active.phase === 'break') {
         if (now >= active.phaseEnd) { active.phase === 'work' ? workDone() : breakDone(); return; }
         updateLive(now);
+      } else if (active.phase === 'checkin') {
+        // Flash the tab title while a check-in is waiting and you're in another tab.
+        document.title = (document.hidden && Math.floor(now / 1000) % 2) ? '🔔 Block done!' : '⏰ Check in!';
       }
     }
     function updateLive(now = Date.now()) {
@@ -506,6 +584,18 @@
       });
       updateLive();
     }
+    function paintRecall() {
+      const n = wordCount(active.recall.text);
+      const ok = n >= MIN_WORDS;
+      $('#recallCount').textContent = ok ? `${n} words ✓` : `${n} / ${MIN_WORDS} words`;
+      $('#recallCount').classList.toggle('ok', ok);
+      $('#recallNext').disabled = !ok;
+      $$('#rateChips .chip').forEach(b => b.classList.toggle('on', b.textContent === active.recall.rating));
+    }
+    function renderRecall() {
+      if ($('#recallText').value !== active.recall.text) $('#recallText').value = active.recall.text;
+      paintRecall();
+    }
     function renderEnd() {
       const box = $('#endTasks'); box.replaceChildren();
       active.tasks.forEach(t => {
@@ -535,6 +625,11 @@
           stat(`${mins} min`, 'session length')),
         el('p', { className: 'muted', textContent: `Check-ins: ${n('yes')} yes · ${n('mostly')} mostly · ${n('no')} no` + (top ? ` · biggest distraction: ${top}` : '') })
       );
+      if (r.recall && r.recall.text) {
+        body.append(el('details', { className: 'recall-log', open: true },
+          el('summary', { textContent: 'What you recalled' + (r.recall.rating ? ` (${r.recall.rating.toLowerCase()})` : '') }),
+          el('p', { textContent: r.recall.text })));
+      }
     }
     function stat(v, k) { return el('div', { className: 'stat' }, el('div', { className: 'v', textContent: v }), el('div', { className: 'k', textContent: k })); }
     function barRow(name, value, n) {
@@ -576,6 +671,11 @@
           el('span', { className: 'muted', textContent: `${s.label ? ' · ' + s.label : ''} · ${Math.round((s.end - s.start) / 60000)} min · ${done}/${s.tasks.length} tasks · ` }), dots);
         const row = el('div', { className: 'sess' }, line);
         if (s.note) row.append(el('div', { className: 'muted small', textContent: '“' + s.note + '”' }));
+        if (s.recall && s.recall.text) {
+          row.append(el('details', { className: 'recall-log' },
+            el('summary', { textContent: 'What I recalled' + (s.recall.rating ? ` · ${s.recall.rating}` : '') }),
+            el('p', { className: 'small', textContent: s.recall.text })));
+        }
         recent.append(row);
       });
     }
@@ -597,6 +697,7 @@
         document.title = '⏰ Check in!';
       } else if (active.phase === 'reason') document.title = '⏰ Check in!';
       else if (active.phase === 'break') updateLive();
+      else if (active.phase === 'recall') { renderRecall(); document.title = '🧠 Recall · Lock In'; }
       else if (active.phase === 'end') { renderEnd(); document.title = 'Wrap up · Lock In'; }
       renderHistory();
     }
@@ -609,6 +710,19 @@
     $$('.answer').forEach(b => b.onclick = () => answer(b.dataset.a));
     REASONS.forEach(r => $('#reasonChips').append(el('button', { type: 'button', className: 'chip', textContent: r, onclick: () => pickReason(r) })));
     $('#skipReason').onclick = () => pickReason(null);
+    $('#notifOn').onclick = askPermission;
+    $('#notifTest').onclick = async () => {
+      const ok = await notify('Lock In test', 'Notifications are working. This is what you\'ll see when a block ends.');
+      if (!ok) $('#notifHelp').textContent = 'The test couldn\'t be sent. Check that your browser is allowed to show notifications in your computer\'s settings, and that Do Not Disturb is off.';
+    };
+    RATINGS.forEach(r => $('#rateChips').append(el('button', { type: 'button', className: 'chip', textContent: r,
+      onclick: () => { active.recall.rating = active.recall.rating === r ? null : r; save(); paintRecall(); } })));
+    $('#recallText').oninput = e => { active.recall.text = e.target.value; save(); paintRecall(); };
+    $('#recallNext').onclick = () => {
+      if (wordCount(active.recall.text) < MIN_WORDS) return;
+      active.recall.text = active.recall.text.trim();
+      active.phase = 'end'; save(); render();
+    };
     $('#skipBreak').onclick = nextBlock;
     $('#endEarly1').onclick = wrapUpEarly;
     $('#endEarly2').onclick = wrapUpEarly;
