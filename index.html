@@ -11,6 +11,11 @@
       --text: #1f2328;
       --muted: #6b7280;
       --accent: #2f5d50;
+      --accent-soft: #e6efeb;
+      --warn: #b45309;
+      --warn-soft: #fdf3e6;
+      --bad: #9f3a38;
+      --bad-soft: #f8e9e8;
       --border: #e5e3dc;
     }
     * { box-sizing: border-box; }
@@ -19,46 +24,126 @@
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.55;
     }
-    header {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 56px 24px 16px;
-    }
-    header h1 {
-      margin: 0;
-      font-size: 2.25rem;
-      letter-spacing: -0.02em;
-    }
-    header p {
-      margin: 4px 0 0;
-      color: var(--muted);
-    }
-    main {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 8px 24px 48px;
-    }
+    header, main { max-width: 760px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+    header { padding-top: 48px; padding-bottom: 8px; }
+    header h1 { margin: 0; font-size: 2.25rem; letter-spacing: -0.02em; }
+    header p { margin: 4px 0 0; color: var(--muted); }
+    main { padding-bottom: 48px; }
     section {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px 28px;
+      border-radius: 14px;
+      padding: 24px 26px;
       margin-top: 20px;
     }
-    section h2 {
+    section > h2 {
       margin: 0 0 8px;
       font-size: 0.8rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--accent);
     }
-    .placeholder {
-      color: var(--muted);
-      font-style: italic;
-      margin: 0;
+    h3 { margin: 0 0 10px; font-size: 1.25rem; }
+    h4 { margin: 22px 0 8px; font-size: 0.95rem; }
+    .muted { color: var(--muted); }
+    .small { font-size: 0.875rem; }
+    .placeholder { color: var(--muted); font-style: italic; margin: 0; }
+    .hidden { display: none !important; }
+
+    .app {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      background: #fcfcfa;
     }
+    label.field { display: block; font-weight: 600; margin: 18px 0 8px; }
+    label.field:first-child { margin-top: 0; }
+    input[type=text], input[type=number], textarea {
+      font: inherit;
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .task-in { margin-bottom: 8px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .row.split > * { flex: 1 1 160px; }
+    .num-wrap { display: flex; align-items: center; gap: 8px; }
+    .num-wrap input { width: 84px; }
+
+    button { font: inherit; cursor: pointer; }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .btn:hover { border-color: #c9c6bb; }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.primary:hover { background: #264c42; }
+    .btn.big { width: 100%; padding: 14px; font-size: 1.05rem; margin-top: 22px; }
+    .btn.link { border: none; background: none; padding: 4px 0; color: var(--muted); font-weight: 500; text-decoration: underline; }
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+    .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .err { color: var(--bad); margin: 10px 0 0; min-height: 1px; }
+
+    .bar { height: 10px; background: var(--accent-soft); border-radius: 999px; overflow: hidden; }
+    .bar .fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width 0.5s linear; }
+    .block-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+    .time-readout { font-variant-numeric: tabular-nums; font-size: 1.1rem; font-weight: 600; margin-top: 8px; }
+
+    ul.tasks { list-style: none; padding: 0; margin: 18px 0 0; }
+    ul.tasks li { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: #fff; }
+    ul.tasks label { display: flex; gap: 12px; align-items: center; padding: 12px 14px; cursor: pointer; }
+    ul.tasks input { width: 18px; height: 18px; accent-color: var(--accent); }
+    ul.tasks label.done span { text-decoration: line-through; color: var(--muted); }
+
+    .answers { display: grid; gap: 10px; margin-top: 16px; }
+    .answer { text-align: left; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--border); background: #fff; }
+    .answer strong { display: block; font-size: 1.05rem; }
+    .answer span { color: var(--muted); font-size: 0.9rem; }
+    .answer.yes:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .answer.mostly:hover { border-color: var(--warn); background: var(--warn-soft); }
+    .answer.no:hover { border-color: var(--bad); background: var(--bad-soft); }
+    .notice { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; margin-top: 12px; font-size: 0.9rem; }
+
+    .break-clock { font-size: 3rem; font-weight: 700; font-variant-numeric: tabular-nums; margin: 6px 0 14px; color: var(--accent); }
+
+    .end-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .seg-btn { border: none; background: #fff; padding: 7px 12px; font-weight: 500; }
+    .seg-btn + .seg-btn { border-left: 1px solid var(--border); }
+    .seg-btn.on { background: var(--accent); color: #fff; }
+
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
+    .stat { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: #fff; }
+    .stat .v { font-size: 1.5rem; font-weight: 700; }
+    .stat .k { color: var(--muted); font-size: 0.85rem; }
+
+    .bars .b-row { display: grid; grid-template-columns: 130px 1fr 80px; gap: 10px; align-items: center; margin: 6px 0; font-size: 0.9rem; }
+    .bars .b-row .v { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .sess { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    .sess:last-child { border-bottom: none; }
+    .dots { letter-spacing: 2px; }
+    .dot-yes { color: var(--accent); }
+    .dot-mostly { color: var(--warn); }
+    .dot-no { color: var(--bad); }
+
     footer {
       border-top: 1px solid var(--border);
       text-align: center;
@@ -67,6 +152,11 @@
       font-size: 0.95rem;
     }
     footer strong { color: var(--text); }
+    @media (max-width: 520px) {
+      section { padding: 20px 18px; }
+      .app { padding: 16px; }
+      .bars .b-row { grid-template-columns: 100px 1fr 64px; }
+    }
   </style>
 </head>
 <body>
@@ -83,7 +173,127 @@
 
     <section id="solution">
       <h2>The Solution</h2>
-      <p class="placeholder">Coming soon.</p>
+      <p>Write down what you want to finish, then work in focused blocks (30 minutes by default). When a block ends you hear a chime and answer one question: <strong>were you on task?</strong> Yes earns your full break, mostly earns half, and no restarts the block. Your answers build a history so you can see when and why you drift.</p>
+
+      <div class="app" aria-live="polite">
+
+        <!-- SETUP -->
+        <div id="v-setup">
+          <label class="field" for="t1">What do you want to get done?</label>
+          <input class="task-in" id="t1" type="text" placeholder="e.g. Finish stats practice exam" maxlength="120">
+          <input class="task-in" type="text" placeholder="Another task (optional)" maxlength="120" aria-label="Task 2">
+          <input class="task-in" type="text" placeholder="Another task (optional)" maxlength="120" aria-label="Task 3">
+
+          <label class="field">How long is this session?</label>
+          <div class="row" id="lenChips">
+            <button type="button" class="chip" data-min="30">30 min</button>
+            <button type="button" class="chip" data-min="60">1 hr</button>
+            <button type="button" class="chip" data-min="90">1.5 hr</button>
+            <button type="button" class="chip" data-min="120">2 hr</button>
+            <div class="num-wrap"><input id="customLen" type="number" min="5" max="600" placeholder="Custom" aria-label="Custom length in minutes"><span class="muted small">min</span></div>
+          </div>
+
+          <div class="row split">
+            <div>
+              <label class="field" for="workMin">Work blocks</label>
+              <div class="num-wrap"><input id="workMin" type="number" min="1" max="180"><span class="muted small">min</span></div>
+            </div>
+            <div>
+              <label class="field" for="breakMin">Breaks</label>
+              <div class="num-wrap"><input id="breakMin" type="number" min="1" max="60"><span class="muted small">min</span></div>
+            </div>
+          </div>
+
+          <label class="field">What kind of session? <span class="muted small">(optional)</span></label>
+          <div class="row" id="labelChips"></div>
+
+          <p class="err" id="setupErr"></p>
+          <button type="button" class="btn primary big" id="startBtn">Lock in</button>
+          <p class="muted small" id="notifHint">When you lock in, your browser will ask to send notifications. Allow it so you get pinged when a block ends, even while you're working in another tab.</p>
+          <button type="button" class="btn link small" id="testChime">Test the chime</button>
+        </div>
+
+        <!-- WORK -->
+        <div id="v-work" class="hidden">
+          <div class="block-head">
+            <h3 id="workBlock">Block 1</h3>
+            <button type="button" class="btn link small" id="timeToggle">Show time</button>
+          </div>
+          <div class="bar"><div class="fill" id="workFill"></div></div>
+          <div id="timeBox" class="hidden">
+            <div class="time-readout" id="workTime">30:00 left in this block</div>
+            <div class="muted small" id="sessTime"></div>
+          </div>
+          <ul class="tasks" id="workTasks"></ul>
+          <p class="muted small">You can leave this tab and do your work. You'll hear a chime when the block ends.</p>
+          <button type="button" class="btn" id="endEarly1">Wrap up session</button>
+        </div>
+
+        <!-- CHECK-IN -->
+        <div id="v-checkin" class="hidden">
+          <h3 id="ciTitle">Block done.</h3>
+          <p>Be honest. Were you on task?</p>
+          <div class="answers">
+            <button type="button" class="answer yes" data-a="yes"><strong>Yes</strong><span id="ciYes">Take your break</span></button>
+            <button type="button" class="answer mostly" data-a="mostly"><strong>Mostly</strong><span id="ciMostly">Shorter break</span></button>
+            <button type="button" class="answer no" data-a="no"><strong>No</strong><span>No break. The block restarts.</span></button>
+          </div>
+          <p class="notice hidden" id="ciTimeUp">You've reached your planned session time. After this check-in you'll wrap up.</p>
+        </div>
+
+        <!-- REASON -->
+        <div id="v-reason" class="hidden">
+          <h3>No worries. What pulled you away?</h3>
+          <p class="muted">One tap. This is just for your history.</p>
+          <div class="row" id="reasonChips"></div>
+          <p><button type="button" class="btn link small" id="skipReason">Skip</button></p>
+        </div>
+
+        <!-- BREAK -->
+        <div id="v-break" class="hidden">
+          <h3>Break earned.</h3>
+          <div class="break-clock" id="breakClock">5:00</div>
+          <p class="muted">Get up, stretch, grab water. You'll hear a chime when the next block starts.</p>
+          <div class="row">
+            <button type="button" class="btn primary" id="skipBreak">Skip break, start next block</button>
+            <button type="button" class="btn" id="endEarly2">Wrap up session</button>
+          </div>
+        </div>
+
+        <!-- WRAP-UP -->
+        <div id="v-end" class="hidden">
+          <h3>Session wrap-up</h3>
+          <p class="muted">Mark what you finished. Anything else gets pushed to later.</p>
+          <div id="endTasks"></div>
+          <label class="field" for="endNote">What got in the way? <span class="muted small">(optional)</span></label>
+          <textarea id="endNote" rows="2" maxlength="300"></textarea>
+          <button type="button" class="btn primary big" id="saveSession">Save session</button>
+          <p><button type="button" class="btn link small" id="discard">Discard this session</button></p>
+        </div>
+
+        <!-- SUMMARY -->
+        <div id="v-summary" class="hidden">
+          <h3>Session saved.</h3>
+          <div id="summaryBody"></div>
+          <button type="button" class="btn primary big" id="again">Start another session</button>
+        </div>
+      </div>
+
+      <div id="history">
+        <h4>Your history <span class="muted small">(saved in this browser only)</span></h4>
+        <p class="muted small" id="histEmpty">No sessions yet. Finish one and your stats show up here.</p>
+        <div id="histBody" class="hidden">
+          <div class="stats" id="histStats"></div>
+          <h4>On task by block</h4>
+          <p class="muted small">Does focus fade the longer you go?</p>
+          <div class="bars" id="byBlock"></div>
+          <h4>On task by session type</h4>
+          <div class="bars" id="byLabel"></div>
+          <h4>Recent sessions</h4>
+          <div id="recent"></div>
+          <p><button type="button" class="btn link small" id="clearHist">Clear history</button></p>
+        </div>
+      </div>
     </section>
 
     <section id="did-it-work">
@@ -95,5 +305,324 @@
   <footer>
     Made by <strong>Braeden Focht</strong> · BMIS 235 Final Project
   </footer>
+
+  <script>
+  (() => {
+    const K = { settings: 'lockin.settings', sessions: 'lockin.sessions', active: 'lockin.active' };
+    const DEFAULT_TITLE = 'Lock In — Study Checker';
+    const LABELS = ['Between classes', 'Library', 'Late night', 'Other'];
+    const REASONS = ['Phone', 'Word games', 'Social media', 'Snack / food', 'Talking to someone', 'Other'];
+    const VIEWS = ['setup', 'work', 'checkin', 'reason', 'break', 'end', 'summary'];
+
+    const $ = s => document.querySelector(s);
+    const $$ = s => [...document.querySelectorAll(s)];
+    const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+    const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+    const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); e.append(...kids); return e; };
+    const pad = n => String(n).padStart(2, '0');
+    const fmt = ms => {
+      const s = Math.max(0, Math.ceil(ms / 1000));
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+      return h ? `${h}:${pad(m)}:${pad(sec)}` : `${m}:${pad(sec)}`;
+    };
+    const fmtMin = m => (Number.isInteger(m) ? m : m.toFixed(1)) + ' min';
+    const clampNum = (v, lo, hi, d) => { v = parseFloat(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+    const score = a => a === 'yes' ? 1 : a === 'mostly' ? 0.5 : 0;
+    const pct = x => Math.round(x * 100) + '%';
+
+    let settings = Object.assign({ plannedMin: 60, workMin: 30, breakMin: 5, label: '', showTime: false }, load(K.settings, {}));
+    let sessions = load(K.sessions, []);
+    let active = load(K.active, null);
+    let lastSummary = null;
+    let planned = settings.plannedMin;
+    let label = settings.label;
+
+    const save = () => store(K.active, active);
+
+    // ---------- sound + notifications ----------
+    let audio = null;
+    function initAudio() {
+      try {
+        audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+        if (audio.state === 'suspended') audio.resume();
+      } catch {}
+    }
+    document.addEventListener('click', initAudio);
+    function chime() {
+      if (!audio) return;
+      const now = audio.currentTime;
+      [659.25, 880, 1046.5].forEach((f, i) => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        const t = now + i * 0.22;
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+        o.connect(g).connect(audio.destination);
+        o.start(t); o.stop(t + 1);
+      });
+    }
+    function notify(title, body) {
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          const n = new Notification(title, { body, tag: 'lockin', renotify: true });
+          n.onclick = () => { window.focus(); n.close(); };
+        }
+      } catch {}
+    }
+
+    // ---------- setup ----------
+    function paintChips() {
+      const custom = $('#customLen').value;
+      $$('#lenChips .chip').forEach(b => b.classList.toggle('on', !custom && +b.dataset.min === planned));
+      $$('#labelChips .chip').forEach(b => b.classList.toggle('on', b.dataset.label === label));
+    }
+    function initSetup() {
+      LABELS.forEach(l => {
+        const b = el('button', { type: 'button', className: 'chip', textContent: l });
+        b.dataset.label = l;
+        b.onclick = () => { label = label === l ? '' : l; paintChips(); };
+        $('#labelChips').append(b);
+      });
+      $$('#lenChips .chip').forEach(b => b.onclick = () => { planned = +b.dataset.min; $('#customLen').value = ''; paintChips(); });
+      $('#customLen').oninput = e => { const v = +e.target.value; if (v > 0) planned = v; paintChips(); };
+      if (![30, 60, 90, 120].includes(planned)) $('#customLen').value = planned;
+      $('#workMin').value = settings.workMin;
+      $('#breakMin').value = settings.breakMin;
+      if ('Notification' in window && Notification.permission === 'denied') {
+        $('#notifHint').textContent = 'Notifications are blocked for this site, so you\'ll only get the chime. Keep this tab open (it can be in the background).';
+      } else if ('Notification' in window && Notification.permission === 'granted') {
+        $('#notifHint').textContent = 'Notifications are on. You\'ll get pinged when a block ends, even in another tab.';
+      }
+      paintChips();
+    }
+
+    function startSession() {
+      const tasks = $$('.task-in').map(i => i.value.trim()).filter(Boolean).map(text => ({ text, done: false }));
+      if (!tasks.length) { $('#setupErr').textContent = 'Add at least one thing you want to get done.'; $('#t1').focus(); return; }
+      $('#setupErr').textContent = '';
+      const workMin = clampNum($('#workMin').value, 1, 180, 30);
+      const breakMin = clampNum($('#breakMin').value, 1, 60, 5);
+      const custom = +$('#customLen').value;
+      if (custom > 0) planned = Math.min(600, Math.max(5, custom));
+      settings = { ...settings, plannedMin: planned, workMin, breakMin, label };
+      store(K.settings, settings);
+      initAudio();
+      if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+      const now = Date.now();
+      active = { start: now, label, plannedMin: planned, workMin, breakMin, tasks, checkins: [], block: 1,
+                 phase: 'work', phaseStart: now, phaseEnd: now + workMin * 60000 };
+      lastSummary = null;
+      $$('.task-in').forEach(i => i.value = '');
+      save();
+      render();
+    }
+
+    // ---------- session flow ----------
+    const timeUp = () => Date.now() - active.start >= active.plannedMin * 60000;
+
+    function startPhase(phase, minutes) {
+      const now = Date.now();
+      active.phase = phase; active.phaseStart = now; active.phaseEnd = now + minutes * 60000;
+      save(); render();
+    }
+    function workDone() {
+      active.phase = 'checkin'; save();
+      chime();
+      notify('Block done. Were you on task?', 'Come back and check in to earn your break.');
+      render();
+    }
+    function nextBlock() { active.block++; startPhase('work', active.workMin); }
+    function breakDone() {
+      chime();
+      notify('Break\'s over', `Your next ${fmtMin(active.workMin)} block just started.`);
+      nextBlock();
+    }
+    function answer(a) {
+      active.checkins.push({ t: Date.now(), block: active.block, answer: a, reason: null });
+      if (a === 'no') { active.phase = 'reason'; save(); render(); return; }
+      if (timeUp()) return toEnd();
+      startPhase('break', a === 'yes' ? active.breakMin : active.breakMin / 2);
+    }
+    function pickReason(r) {
+      const c = active.checkins[active.checkins.length - 1];
+      if (c) c.reason = r;
+      if (timeUp()) return toEnd();
+      nextBlock();
+    }
+    function toEnd() { active.phase = 'end'; save(); render(); }
+    function wrapUpEarly() { if (confirm('Wrap up this session now?')) toEnd(); }
+
+    function saveSession() {
+      const rec = { id: active.start, start: active.start, end: Date.now(), label: active.label,
+                    plannedMin: active.plannedMin, workMin: active.workMin, breakMin: active.breakMin,
+                    tasks: active.tasks, checkins: active.checkins, note: $('#endNote').value.trim() };
+      sessions.push(rec);
+      store(K.sessions, sessions);
+      active = null; save();
+      $('#endNote').value = '';
+      lastSummary = rec;
+      render();
+    }
+
+    // ---------- live updates ----------
+    function tick() {
+      if (!active) return;
+      const now = Date.now();
+      if (active.phase === 'work' || active.phase === 'break') {
+        if (now >= active.phaseEnd) { active.phase === 'work' ? workDone() : breakDone(); return; }
+        updateLive(now);
+      }
+    }
+    function updateLive(now = Date.now()) {
+      if (!active) return;
+      const rem = active.phaseEnd - now;
+      if (active.phase === 'work') {
+        const total = active.phaseEnd - active.phaseStart;
+        $('#workFill').style.width = Math.min(100, (1 - rem / total) * 100) + '%';
+        $('#workTime').textContent = `${fmt(rem)} left in this block`;
+        $('#sessTime').textContent = `Session: ${fmt(now - active.start)} of ${fmt(active.plannedMin * 60000)}`;
+        const done = active.tasks.filter(t => t.done).length;
+        document.title = `🔒 ${fmt(rem)} · ${done}/${active.tasks.length} done`;
+      } else if (active.phase === 'break') {
+        $('#breakClock').textContent = fmt(rem);
+        document.title = `☕ Break ${fmt(rem)}`;
+      }
+    }
+
+    // ---------- rendering ----------
+    function show(view) { VIEWS.forEach(v => $('#v-' + v).classList.toggle('hidden', v !== view)); }
+
+    function renderWork() {
+      $('#workBlock').textContent = `Block ${active.block}` + (active.label ? ` · ${active.label}` : '');
+      $('#timeToggle').textContent = settings.showTime ? 'Hide time' : 'Show time';
+      $('#timeBox').classList.toggle('hidden', !settings.showTime);
+      const ul = $('#workTasks'); ul.replaceChildren();
+      active.tasks.forEach(t => {
+        const cb = el('input', { type: 'checkbox', checked: t.done });
+        const lab = el('label', { className: t.done ? 'done' : '' }, cb, el('span', { textContent: t.text }));
+        cb.onchange = () => { t.done = cb.checked; lab.classList.toggle('done', cb.checked); save(); updateLive(); };
+        ul.append(el('li', {}, lab));
+      });
+      updateLive();
+    }
+    function renderEnd() {
+      const box = $('#endTasks'); box.replaceChildren();
+      active.tasks.forEach(t => {
+        const done = el('button', { type: 'button', className: 'seg-btn' + (t.done ? ' on' : ''), textContent: 'Done' });
+        const later = el('button', { type: 'button', className: 'seg-btn' + (t.done ? '' : ' on'), textContent: 'Pushed to later' });
+        done.onclick = () => { t.done = true; done.classList.add('on'); later.classList.remove('on'); save(); };
+        later.onclick = () => { t.done = false; later.classList.add('on'); done.classList.remove('on'); save(); };
+        box.append(el('div', { className: 'end-row' }, el('span', { textContent: t.text }), el('div', { className: 'seg' }, done, later)));
+      });
+    }
+    function topReason(checkins) {
+      const counts = {};
+      checkins.forEach(c => { if (c.answer === 'no' && c.reason) counts[c.reason] = (counts[c.reason] || 0) + 1; });
+      const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+      return top ? top[0] : null;
+    }
+    function renderSummary(r) {
+      const done = r.tasks.filter(t => t.done).length;
+      const n = a => r.checkins.filter(c => c.answer === a).length;
+      const mins = Math.round((r.end - r.start) / 60000);
+      const top = topReason(r.checkins);
+      const body = $('#summaryBody'); body.replaceChildren();
+      body.append(
+        el('div', { className: 'stats' },
+          stat(`${done}/${r.tasks.length}`, 'tasks done'),
+          stat(r.checkins.length ? pct(r.checkins.reduce((s, c) => s + score(c.answer), 0) / r.checkins.length) : '—', 'on task'),
+          stat(`${mins} min`, 'session length')),
+        el('p', { className: 'muted', textContent: `Check-ins: ${n('yes')} yes · ${n('mostly')} mostly · ${n('no')} no` + (top ? ` · biggest distraction: ${top}` : '') })
+      );
+    }
+    function stat(v, k) { return el('div', { className: 'stat' }, el('div', { className: 'v', textContent: v }), el('div', { className: 'k', textContent: k })); }
+    function barRow(name, value, n) {
+      const fill = el('div', { className: 'fill' }); fill.style.width = (value * 100) + '%';
+      return el('div', { className: 'b-row' }, el('span', { textContent: name }), el('div', { className: 'bar' }, fill),
+                el('span', { className: 'v', textContent: `${pct(value)} (${n})` }));
+    }
+    function renderHistory() {
+      const has = sessions.length > 0;
+      $('#histEmpty').classList.toggle('hidden', has);
+      $('#histBody').classList.toggle('hidden', !has);
+      if (!has) return;
+      const tasks = sessions.flatMap(s => s.tasks);
+      const cis = sessions.flatMap(s => s.checkins);
+      const avg = list => list.length ? list.reduce((s, c) => s + score(c.answer), 0) / list.length : null;
+      const top = topReason(cis);
+      $('#histStats').replaceChildren(
+        stat(String(sessions.length), 'sessions'),
+        stat(tasks.length ? pct(tasks.filter(t => t.done).length / tasks.length) : '—', 'tasks finished in-session'),
+        stat(cis.length ? pct(avg(cis)) : '—', 'on task (all check-ins)'),
+        stat(top || '—', 'top distraction')
+      );
+      const byBlock = {};
+      sessions.forEach(s => s.checkins.forEach((c, i) => { const k = i >= 3 ? 'Block 4+' : `Block ${i + 1}`; (byBlock[k] = byBlock[k] || []).push(c); }));
+      $('#byBlock').replaceChildren(...Object.keys(byBlock).sort().map(k => barRow(k, avg(byBlock[k]), byBlock[k].length)));
+      if (!cis.length) $('#byBlock').append(el('p', { className: 'muted small', textContent: 'No check-ins yet.' }));
+      const byLabel = {};
+      sessions.forEach(s => { const k = s.label || 'No label'; (byLabel[k] = byLabel[k] || []).push(...s.checkins); });
+      $('#byLabel').replaceChildren(...Object.entries(byLabel).filter(([, l]) => l.length).map(([k, l]) => barRow(k, avg(l), l.length)));
+      const recent = $('#recent'); recent.replaceChildren();
+      sessions.slice(-10).reverse().forEach(s => {
+        const d = new Date(s.start);
+        const when = d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' +
+                     d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+        const dots = el('span', { className: 'dots' }, ...s.checkins.map(c =>
+          el('span', { className: 'dot-' + c.answer, textContent: c.answer === 'yes' ? '●' : c.answer === 'mostly' ? '◐' : '○', title: c.answer + (c.reason ? ` (${c.reason})` : '') })));
+        const done = s.tasks.filter(t => t.done).length;
+        const line = el('div', {}, el('strong', { textContent: when }),
+          el('span', { className: 'muted', textContent: `${s.label ? ' · ' + s.label : ''} · ${Math.round((s.end - s.start) / 60000)} min · ${done}/${s.tasks.length} tasks · ` }), dots);
+        const row = el('div', { className: 'sess' }, line);
+        if (s.note) row.append(el('div', { className: 'muted small', textContent: '“' + s.note + '”' }));
+        recent.append(row);
+      });
+    }
+
+    function render() {
+      if (!active) {
+        document.title = DEFAULT_TITLE;
+        if (lastSummary) { renderSummary(lastSummary); show('summary'); } else show('setup');
+        renderHistory();
+        return;
+      }
+      show(active.phase);
+      if (active.phase === 'work') renderWork();
+      else if (active.phase === 'checkin') {
+        $('#ciTitle').textContent = `Block ${active.block} done.`;
+        $('#ciYes').textContent = `Take your ${fmtMin(active.breakMin)} break`;
+        $('#ciMostly').textContent = `Take a ${fmtMin(active.breakMin / 2)} break`;
+        $('#ciTimeUp').classList.toggle('hidden', !timeUp());
+        document.title = '⏰ Check in!';
+      } else if (active.phase === 'reason') document.title = '⏰ Check in!';
+      else if (active.phase === 'break') updateLive();
+      else if (active.phase === 'end') { renderEnd(); document.title = 'Wrap up · Lock In'; }
+      renderHistory();
+    }
+
+    // ---------- wiring ----------
+    initSetup();
+    $('#startBtn').onclick = startSession;
+    $('#testChime').onclick = () => { initAudio(); setTimeout(chime, 50); };
+    $('#timeToggle').onclick = () => { settings.showTime = !settings.showTime; store(K.settings, settings); renderWork(); };
+    $$('.answer').forEach(b => b.onclick = () => answer(b.dataset.a));
+    REASONS.forEach(r => $('#reasonChips').append(el('button', { type: 'button', className: 'chip', textContent: r, onclick: () => pickReason(r) })));
+    $('#skipReason').onclick = () => pickReason(null);
+    $('#skipBreak').onclick = nextBlock;
+    $('#endEarly1').onclick = wrapUpEarly;
+    $('#endEarly2').onclick = wrapUpEarly;
+    $('#saveSession').onclick = saveSession;
+    $('#discard').onclick = () => { if (confirm('Discard this session? It won\'t be saved to your history.')) { active = null; save(); render(); } };
+    $('#again').onclick = () => { lastSummary = null; render(); $('#t1').focus(); };
+    $('#clearHist').onclick = () => {
+      if (confirm('Delete all saved sessions in this browser? This can\'t be undone.')) { sessions = []; store(K.sessions, sessions); render(); }
+    };
+    document.addEventListener('visibilitychange', tick);
+    setInterval(tick, 500);
+    render();
+    tick();
+  })();
+  </script>
 </body>
 </html>
