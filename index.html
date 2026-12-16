@@ -197,7 +197,7 @@
     const K = { settings: P + 'settings', sessions: P + 'sessions', active: P + 'active' };
     const DEMO_WORK = 0.25, DEMO_BREAK = 1 / 6; // minutes: 15 s and 10 s
     const DEFAULT_TITLE = 'Lock In — Study Checker';
-    const LABELS = DEMO ? ['Present my demo'] : ['Between classes', 'Library', 'Late night', 'Other'];
+    const LABELS = ['Between classes', 'Library', 'Late night', 'Other'];
     const REASONS = ['Phone', 'Word games', 'Social media', 'Snack / food', 'Talking to someone', 'Other'];
     const RECALL_RATINGS = ['Got it all', 'Got most of it', 'Missed a lot'];
     const VIEWS = ['setup', 'work', 'checkin', 'break', 'ready', 'recall', 'end', 'summary'];
@@ -236,7 +236,7 @@
     let active = load(K.active, null);
     let lastSummary = null;
     let planned = settings.plannedMin;
-    let label = DEMO ? 'Present my demo' : settings.label;
+    let label = settings.label;
 
     const save = () => store(K.active, active);
 
@@ -389,7 +389,7 @@
       active = { start: now, label, plannedMin: planned, workMin, breakMin, tasks, checkins: [], block: 1,
                  phase: 'work', phaseStart: now, phaseEnd: now + workMin * 60000 };
       lastSummary = null;
-      $$('.task-in').forEach(i => i.value = '');
+      $$('.task-in').forEach(i => i.value = DEMO && i.id === 't1' ? 'Present my demo' : '');
       save();
       render();
     }
@@ -609,8 +609,8 @@
       $('#demoNote').classList.remove('hidden');
       $('#timingFields').classList.add('hidden');
       $$('a[href="history.html"]').forEach(a => a.href = 'history.html?demo');
-      const ex = ['Accounting ch. 12 practice problems', 'Start philosophy paper intro'];
-      $$('.task-in').forEach((i, n) => { if (ex[n] && !i.value) i.value = ex[n]; });
+      $('#t1').value = 'Present my demo';
+      $$('.task-in').forEach(i => { if (i.id !== 't1') i.classList.add('hidden'); });
     }
     $('#startBtn').onclick = startSession;
     $('#testChime').onclick = () => { initAudio(); setTimeout(chime, 50); };
