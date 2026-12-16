@@ -25,6 +25,12 @@
 
       <div class="app" aria-live="polite">
 
+        <!-- Shown during a session when sound or notifications aren't working -->
+        <div class="notice hidden" id="alertBar" style="margin:0 0 16px">
+          <span id="alertText"></span>
+          <div class="row" style="margin-top:8px"><button type="button" class="btn sm" id="alertFix">Turn on</button></div>
+        </div>
+
         <!-- SETUP -->
         <div id="v-setup">
           <label class="field" for="t1">What do you want to get done?</label>
@@ -219,13 +225,17 @@
     const shortBreak = (b = active ? active.breakMin : settings.breakMin) => Math.max(1, Math.round(b * 0.6));
 
     // ---------- sound + notifications ----------
+    // Browsers keep a page silent until you click on it, so after a reload
+    // the chime stays off until the first click. The alert bar says so.
     let audio = null;
     function initAudio() {
       try {
         audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-        if (audio.state === 'suspended') audio.resume();
+        if (audio.state === 'suspended') audio.resume().then(paintAlert, paintAlert);
       } catch {}
+      paintAlert();
     }
+    const soundOn = () => !!audio && audio.state === 'running';
     document.addEventListener('click', initAudio);
     function chime() {
       if (!audio) return;
@@ -266,6 +276,26 @@
       if (!canNotify()) return;
       if (Notification.permission === 'default') { try { await Notification.requestPermission(); } catch {} }
       paintNotif();
+      paintAlert();
+    }
+    function paintAlert() {
+      const bar = $('#alertBar');
+      if (!bar) return;
+      const inSession = active && ['work', 'break', 'checkin'].includes(active.phase);
+      const perm = canNotify() ? Notification.permission : 'unsupported';
+      const sound = soundOn();
+      const notifFixable = perm === 'default';
+      const problems = [];
+      if (!sound) problems.push('the chime is off (browsers mute a page after it reloads until you click it)');
+      if (perm === 'default') problems.push('notifications are off');
+      if (perm === 'denied') problems.push('notifications are blocked for this site (click the icon left of the web address → Notifications → Allow, then reload)');
+      const show = inSession && problems.length > 0 && (!sound || notifFixable || perm === 'denied');
+      bar.classList.toggle('hidden', !show);
+      if (!show) return;
+      $('#alertText').textContent = 'Heads up: ' + problems.join(', and ') + '. You might not notice when this block ends.';
+      const fix = $('#alertFix');
+      fix.classList.toggle('hidden', sound && !notifFixable);
+      fix.textContent = !sound && notifFixable ? 'Turn on sound & notifications' : !sound ? 'Turn on sound' : 'Turn on notifications';
     }
     function paintNotif() {
       const st = $('#notifStatus'), help = $('#notifHelp'), on = $('#notifOn'), test = $('#notifTest');
@@ -528,6 +558,7 @@
     }
 
     function render() {
+      paintAlert();
       if (!active) {
         document.title = DEFAULT_TITLE;
         if (lastSummary) { renderSummary(lastSummary); show('summary'); } else show('setup');
@@ -546,6 +577,8 @@
     $('#startBtn').onclick = startSession;
     $('#testChime').onclick = () => { initAudio(); setTimeout(chime, 50); };
     $('#notifOn').onclick = askPermission;
+    // The click itself unlocks sound (document listener); play the chime so you hear it's on.
+    $('#alertFix').onclick = async () => { initAudio(); setTimeout(chime, 80); await askPermission(); paintAlert(); };
     $('#notifTest').onclick = async () => {
       const ok = await notify('Lock In test', 'Notifications are working. This is what you\'ll see when a block ends.');
       if (!ok) $('#notifHelp').textContent = 'The test couldn\'t be sent. Check that your browser is allowed to show notifications in your computer\'s settings, and that Do Not Disturb is off.';
