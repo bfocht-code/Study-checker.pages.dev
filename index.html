@@ -10,7 +10,7 @@
   <header>
     <h1>Lock In</h1>
     <p>A study-session check-in tool for finals.</p>
-    <nav class="topnav"><a href="history.html">Your history →</a><a href="presentation.html">Presentation →</a></nav>
+    <nav class="topnav"><a href="history.html">Your history →</a><a href="presentation.html">Presentation →</a><a href="?demo#solution" id="demoLink">Try the demo →</a></nav>
   </header>
 
   <main>
@@ -78,7 +78,6 @@
             <div><strong>Notifications:</strong> <span id="notifStatus">checking…</span></div>
             <div class="row">
               <button type="button" class="btn sm" id="notifOn">Turn on notifications</button>
-              <button type="button" class="btn sm" id="notifTest">Send a test notification</button>
               <button type="button" class="btn link small" id="testChime">Test the chime</button>
             </div>
             <p class="muted small" id="notifHelp" style="margin:8px 0 0"></p>
@@ -325,18 +324,17 @@
       fix.textContent = !sound && notifFixable ? 'Turn on sound & notifications' : !sound ? 'Turn on sound' : 'Turn on notifications';
     }
     function paintNotif() {
-      const st = $('#notifStatus'), help = $('#notifHelp'), on = $('#notifOn'), test = $('#notifTest');
+      const st = $('#notifStatus'), help = $('#notifHelp'), on = $('#notifOn');
       if (!canNotify()) {
         st.className = 'status-bad'; st.textContent = 'Not supported in this browser';
         help.textContent = 'On iPhone, notifications only work if you add this site to your Home Screen (Share → Add to Home Screen) and open it from there. You\'ll still hear the chime while the tab is open.';
-        on.classList.add('hidden'); test.classList.add('hidden'); return;
+        on.classList.add('hidden'); return;
       }
       const p = Notification.permission;
       on.classList.toggle('hidden', p !== 'default');
-      test.classList.toggle('hidden', p !== 'granted');
       if (p === 'granted') {
         st.className = 'status-on'; st.textContent = 'On';
-        help.textContent = 'You\'ll get a pop-up when each block or break ends, as long as this tab stays open (it can be in the background). Not seeing the test? Check that your computer\'s Do Not Disturb / Focus mode is off and your browser is allowed to show notifications in system settings.';
+        help.textContent = 'You\'ll get a pop-up when each block or break ends, as long as this tab stays open (it can be in the background). The chime plays either way.';
       } else if (p === 'denied') {
         st.className = 'status-bad'; st.textContent = 'Blocked';
         help.textContent = 'To fix: click the icon just left of the web address, find Notifications, set it to Allow, then reload this page.';
@@ -607,6 +605,7 @@
     initSetup();
     if (DEMO) {
       $('#demoBanner').classList.remove('hidden');
+      $('#demoLink').classList.add('hidden');
       $('#demoNote').classList.remove('hidden');
       $('#timingFields').classList.add('hidden');
       $$('a[href="history.html"]').forEach(a => a.href = 'history.html?demo');
@@ -618,10 +617,6 @@
     $('#notifOn').onclick = askPermission;
     // The click itself unlocks sound (document listener); play the chime so you hear it's on.
     $('#alertFix').onclick = async () => { initAudio(); setTimeout(chime, 80); await askPermission(); paintAlert(); };
-    $('#notifTest').onclick = async () => {
-      const ok = await notify('Lock In test', 'Notifications are working. This is what you\'ll see when a block ends.');
-      if (!ok) $('#notifHelp').textContent = 'The test couldn\'t be sent. Check that your browser is allowed to show notifications in your computer\'s settings, and that Do Not Disturb is off.';
-    };
     $('#timeToggle').onclick = () => { settings.showTime = !settings.showTime; store(K.settings, settings); renderWork(); };
 
     for (let n = 1; n <= 10; n++) {
