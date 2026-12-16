@@ -56,7 +56,15 @@
 
   <script>
   (() => {
-    const KEY = 'lockin.sessions';
+    // ?demo shows the demo sessions (kept apart from the real history).
+    const DEMO = new URLSearchParams(location.search).has('demo');
+    const KEY = DEMO ? 'lockin.demo.sessions' : 'lockin.sessions';
+    if (DEMO) {
+      document.querySelector('header h1').textContent = 'Demo history';
+      document.querySelector('header p').textContent = 'Sessions run in demo mode. Your real history is separate.';
+      document.querySelectorAll('a[href="index.html"]').forEach(a => a.href = 'index.html?demo');
+      document.title = 'Demo History — Lock In';
+    }
     const $ = s => document.querySelector(s);
     const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
     const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); e.append(...kids); return e; };

@@ -27,6 +27,11 @@
 
       <div class="app" aria-live="polite">
 
+        <div class="notice hidden" id="demoBanner" style="margin:0 0 16px">
+          <strong>Demo mode.</strong> Short timers for showing how it works. Demo sessions are kept apart from your real history.
+          <a class="go" href="./">Use the real version →</a>
+        </div>
+
         <!-- Shown during a session when sound or notifications aren't working -->
         <div class="notice hidden" id="alertBar" style="margin:0 0 16px">
           <span id="alertText"></span>
@@ -40,6 +45,8 @@
           <input class="task-in" type="text" placeholder="Another task (optional)" maxlength="120" aria-label="Task 2">
           <input class="task-in" type="text" placeholder="Another task (optional)" maxlength="120" aria-label="Task 3">
 
+          <p class="notice hidden" id="demoNote">Demo timing: 15-second work blocks and 10-second breaks (6 seconds for a 5–7 rating).</p>
+          <div id="timingFields">
           <label class="field">How long is this session?</label>
           <div class="row" id="lenChips">
             <button type="button" class="chip" data-min="30">30 min</button>
@@ -60,6 +67,7 @@
             </div>
           </div>
           <p class="muted small" id="breakRule"></p>
+          </div>
 
           <label class="field">What kind of session? <span class="muted small">(optional)</span></label>
           <div class="row" id="labelChips"></div>
@@ -120,10 +128,20 @@
         <div id="v-break" class="hidden">
           <h3>Break earned.</h3>
           <div class="break-clock" id="breakClock">5:00</div>
-          <p class="muted">Get up, stretch, grab water. You'll hear a chime when the next block starts.</p>
+          <p class="muted">Get up, stretch, grab water. You'll hear a chime when your break is up, and the next block starts when you're ready.</p>
           <div class="row">
             <button type="button" class="btn primary" id="skipBreak">Skip break, start next block</button>
             <button type="button" class="btn" id="endEarly2">Wrap up session</button>
+          </div>
+        </div>
+
+        <!-- READY: the next block waits until you say go -->
+        <div id="v-ready" class="hidden">
+          <h3>Break's over.</h3>
+          <p>No rush. Start the next block when you're back and ready.</p>
+          <div class="row">
+            <button type="button" class="btn primary" id="startNext">Start next block</button>
+            <button type="button" class="btn" id="endEarly3">Wrap up session</button>
           </div>
         </div>
 
@@ -171,14 +189,19 @@
 
   <script>
   (() => {
-    const K = { settings: 'lockin.settings', sessions: 'lockin.sessions', active: 'lockin.active' };
+    // Demo mode (open the page with ?demo): seconds-long timers for presenting,
+    // saved under separate keys so it never touches the real history.
+    const DEMO = new URLSearchParams(location.search).has('demo');
+    const P = DEMO ? 'lockin.demo.' : 'lockin.';
+    const K = { settings: P + 'settings', sessions: P + 'sessions', active: P + 'active' };
+    const DEMO_WORK = 0.25, DEMO_BREAK = 1 / 6; // minutes: 15 s and 10 s
     const DEFAULT_TITLE = 'Lock In — Study Checker';
     const LABELS = ['Between classes', 'Library', 'Late night', 'Other'];
     const REASONS = ['Phone', 'Word games', 'Social media', 'Snack / food', 'Talking to someone', 'Other'];
     const RECALL_RATINGS = ['Got it all', 'Got most of it', 'Missed a lot'];
-    const VIEWS = ['setup', 'work', 'checkin', 'break', 'recall', 'end', 'summary'];
-    const MIN_WORDS = 15;      // end-of-session recall
-    const BLOCK_WORDS = 5;     // per-block recap
+    const VIEWS = ['setup', 'work', 'checkin', 'break', 'ready', 'recall', 'end', 'summary'];
+    const MIN_WORDS = DEMO ? 3 : 15;    // end-of-session recall
+    const BLOCK_WORDS = DEMO ? 2 : 5;   // per-block recap
 
     const $ = s => document.querySelector(s);
     const $$ = s => [...document.querySelectorAll(s)];
@@ -191,7 +214,7 @@
       const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
       return h ? `${h}:${pad(m)}:${pad(sec)}` : `${m}:${pad(sec)}`;
     };
-    const fmtMin = m => (Number.isInteger(m) ? m : m.toFixed(1)) + ' min';
+    const fmtMin = m => m < 1 ? Math.round(m * 60) + ' sec' : (Number.isInteger(m) ? m : m.toFixed(1)) + ' min';
     const clampNum = (v, lo, hi, d) => { v = parseFloat(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
     const wordCount = s => (s || '').trim().split(/\s+/).filter(Boolean).length;
 
@@ -224,7 +247,7 @@
       save();
     }
 
-    const shortBreak = (b = active ? active.breakMin : settings.breakMin) => Math.max(1, Math.round(b * 0.6));
+    const shortBreak = (b = active ? active.breakMin : settings.breakMin) => b < 1 ? b * 0.6 : Math.max(1, Math.round(b * 0.6));
 
     // ---------- sound + notifications ----------
     // Browsers keep a page silent until you click on it, so after a reload
@@ -283,7 +306,7 @@
     function paintAlert() {
       const bar = $('#alertBar');
       if (!bar) return;
-      const inSession = active && ['work', 'break', 'checkin'].includes(active.phase);
+      const inSession = active && ['work', 'break', 'checkin', 'ready'].includes(active.phase);
       const perm = canNotify() ? Notification.permission : 'unsupported';
       const sound = soundOn();
       const notifFixable = perm === 'default';
@@ -353,11 +376,12 @@
       const tasks = $$('.task-in').map(i => i.value.trim()).filter(Boolean).map(text => ({ text, done: false }));
       if (!tasks.length) { $('#setupErr').textContent = 'Add at least one thing you want to get done.'; $('#t1').focus(); return; }
       $('#setupErr').textContent = '';
-      const workMin = clampNum($('#workMin').value, 1, 180, 30);
-      const breakMin = clampNum($('#breakMin').value, 1, 60, 5);
+      let workMin = clampNum($('#workMin').value, 1, 180, 30);
+      let breakMin = clampNum($('#breakMin').value, 1, 60, 5);
       const custom = +$('#customLen').value;
       if (custom > 0) planned = Math.min(600, Math.max(5, custom));
       settings = { ...settings, plannedMin: planned, workMin, breakMin, label };
+      if (DEMO) { workMin = DEMO_WORK; breakMin = DEMO_BREAK; planned = 60; }
       store(K.settings, settings);
       initAudio();
       askPermission();
@@ -387,10 +411,12 @@
       render();
     }
     function nextBlock() { active.block++; startPhase('work', active.workMin); }
+    // The next block doesn't start on its own: you might be away from your desk.
     function breakDone() {
+      active.phase = 'ready'; save();
       chime();
-      notify('Break\'s over', `Your next ${fmtMin(active.workMin)} block just started.`);
-      nextBlock();
+      notify('Break\'s over', 'Start your next block whenever you\'re ready.');
+      render();
     }
 
     function checkinValid() {
@@ -570,12 +596,21 @@
       if (active.phase === 'work') renderWork();
       else if (active.phase === 'checkin') renderCheckin();
       else if (active.phase === 'break') updateLive();
+      else if (active.phase === 'ready') document.title = `✅ Ready for block ${active.block + 1}`;
       else if (active.phase === 'recall') { renderRecall(); document.title = '🧠 Recall · Lock In'; }
       else if (active.phase === 'end') { renderEnd(); document.title = 'Wrap up · Lock In'; }
     }
 
     // ---------- wiring ----------
     initSetup();
+    if (DEMO) {
+      $('#demoBanner').classList.remove('hidden');
+      $('#demoNote').classList.remove('hidden');
+      $('#timingFields').classList.add('hidden');
+      $$('a[href="history.html"]').forEach(a => a.href = 'history.html?demo');
+      const ex = ['Accounting ch. 12 practice problems', 'Start philosophy paper intro'];
+      $$('.task-in').forEach((i, n) => { if (ex[n] && !i.value) i.value = ex[n]; });
+    }
     $('#startBtn').onclick = startSession;
     $('#testChime').onclick = () => { initAudio(); setTimeout(chime, 50); };
     $('#notifOn').onclick = askPermission;
@@ -606,8 +641,10 @@
     $('#ciGo').onclick = submitCheckin;
 
     $('#skipBreak').onclick = nextBlock;
+    $('#startNext').onclick = nextBlock;
     $('#endEarly1').onclick = wrapUpEarly;
     $('#endEarly2').onclick = wrapUpEarly;
+    $('#endEarly3').onclick = wrapUpEarly;
 
     RECALL_RATINGS.forEach(r => $('#rateChips').append(el('button', { type: 'button', className: 'chip', textContent: r,
       onclick: () => { active.recall.rating = active.recall.rating === r ? null : r; save(); paintRecall(); } })));
