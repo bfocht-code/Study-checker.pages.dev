@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your History — Lock In</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Your history</h1>
+    <p>Every Lock In session you've saved in this browser.</p>
+    <nav class="topnav"><a href="index.html">← Back to Lock In</a></nav>
+  </header>
+
+  <main>
+    <section id="empty" class="hidden">
+      <h2>No sessions yet</h2>
+      <p>Finish a session and your stats show up here.</p>
+      <p><a class="go" href="index.html">Start a session →</a></p>
+    </section>
+
+    <div id="filled" class="hidden">
+      <section>
+        <h2>Overview</h2>
+        <div class="stats" id="stats"></div>
+      </section>
+
+      <section>
+        <h2>Focus by block</h2>
+        <p class="muted small">Average focus rating for your 1st, 2nd, 3rd… block of a session. Does your focus fade the longer you go?</p>
+        <div class="bars" id="byBlock"></div>
+      </section>
+
+      <section>
+        <h2>Focus by session type</h2>
+        <div class="bars" id="byLabel"></div>
+      </section>
+
+      <section>
+        <h2>What distracts you</h2>
+        <div class="bars" id="byReason"></div>
+      </section>
+
+      <section>
+        <h2>Sessions</h2>
+        <div id="list"></div>
+        <p><button type="button" class="btn link small" id="clearHist">Clear history</button></p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    Made by <strong>Braeden Focht</strong> · BMIS 235 Final Project
+  </footer>
+
+  <script>
+  (() => {
+    const KEY = 'lockin.sessions';
+    const $ = s => document.querySelector(s);
+    const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+    const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); e.append(...kids); return e; };
+
+    // Same rating rules as the main page. Older sessions used yes / mostly / no.
+    const bucket = n => n >= 8 ? 'high' : n >= 5 ? 'mid' : 'low';
+    const OLD_VALUE = { yes: 9, mostly: 6, no: 2.5 };
+    const OLD_BUCKET = { yes: 'high', mostly: 'mid', no: 'low' };
+    const focusVal = c => c.rating ?? OLD_VALUE[c.answer] ?? null;
+    const bucketOf = c => c.rating != null ? bucket(c.rating) : OLD_BUCKET[c.answer] || 'mid';
+    const avgFocus = list => { const v = list.map(focusVal).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+    const fmtFocus = x => x == null ? '—' : (Math.round(x * 10) / 10) + '/10';
+    const ratingText = c => c.rating != null ? `${c.rating}/10` : ({ yes: 'on task', mostly: 'mostly on task', no: 'off task' }[c.answer] || '');
+    const pill = c => el('span', { className: 'pill pill-' + bucketOf(c), textContent: c.rating != null ? String(c.rating) : ({ yes: '✓', mostly: '~', no: '✗' }[c.answer] || '?') });
+
+    const stat = (v, k) => el('div', { className: 'stat' }, el('div', { className: 'v', textContent: v }), el('div', { className: 'k', textContent: k }));
+    function barRow(name, frac, text) {
+      const fill = el('div', { className: 'fill' }); fill.style.width = Math.max(0, Math.min(1, frac)) * 100 + '%';
+      return el('div', { className: 'b-row' }, el('span', { textContent: name }), el('div', { className: 'bar' }, fill),
+                el('span', { className: 'v', textContent: text }));
+    }
+    const none = msg => el('p', { className: 'muted small', textContent: msg });
+
+    function render() {
+      const sessions = load(KEY, []);
+      const has = sessions.length > 0;
+      $('#empty').classList.toggle('hidden', has);
+      $('#filled').classList.toggle('hidden', !has);
+      if (!has) return;
+
+      const tasks = sessions.flatMap(s => s.tasks || []);
+      const cis = sessions.flatMap(s => s.checkins || []);
+      const reasons = {};
+      cis.forEach(c => { if (c.reason) reasons[c.reason] = (reasons[c.reason] || 0) + 1; });
+      const reasonList = Object.entries(reasons).sort((a, b) => b[1] - a[1]);
+      const totalMin = sessions.reduce((m, s) => m + (s.end - s.start) / 60000, 0);
+
+      $('#stats').replaceChildren(
+        stat(String(sessions.length), 'sessions'),
+        stat(`${Math.round(totalMin / 6) / 10} hr`, 'time locked in'),
+        stat(fmtFocus(avgFocus(cis)), 'average focus'),
+        stat(tasks.length ? Math.round(100 * tasks.filter(t => t.done).length / tasks.length) + '%' : '—', 'tasks finished in-session'),
+        stat(reasonList.length ? reasonList[0][0] : '—', 'top distraction')
+      );
+
+      const byBlock = {};
+      sessions.forEach(s => (s.checkins || []).forEach((c, i) => { const k = i >= 3 ? 'Block 4+' : `Block ${i + 1}`; (byBlock[k] = byBlock[k] || []).push(c); }));
+      const blockKeys = Object.keys(byBlock).sort();
+      $('#byBlock').replaceChildren(...(blockKeys.length
+        ? blockKeys.map(k => { const a = avgFocus(byBlock[k]); return barRow(k, a / 10, `${fmtFocus(a)} (${byBlock[k].length})`); })
+        : [none('No check-ins yet.')]));
+
+      const byLabel = {};
+      sessions.forEach(s => { const k = s.label || 'No label'; (byLabel[k] = byLabel[k] || []).push(...(s.checkins || [])); });
+      const labelRows = Object.entries(byLabel).filter(([, l]) => l.length);
+      $('#byLabel').replaceChildren(...(labelRows.length
+        ? labelRows.map(([k, l]) => { const a = avgFocus(l); return barRow(k, a / 10, `${fmtFocus(a)} (${l.length})`); })
+        : [none('No check-ins yet.')]));
+
+      const maxR = reasonList.length ? reasonList[0][1] : 1;
+      $('#byReason').replaceChildren(...(reasonList.length
+        ? reasonList.map(([k, n]) => barRow(k, n / maxR, `${n}×`))
+        : [none('Nothing logged yet. Distractions show up here when you rate a block 7 or lower.')]));
+
+      const list = $('#list'); list.replaceChildren();
+      sessions.slice().reverse().forEach(s => {
+        const d = new Date(s.start);
+        const when = d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' +
+                     d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+        const ts = s.tasks || [], cs = s.checkins || [];
+        const done = ts.filter(t => t.done).length;
+        const row = el('div', { className: 'sess' },
+          el('div', {}, el('strong', { textContent: when }),
+            el('span', { className: 'muted', textContent: `${s.label ? ' · ' + s.label : ''} · ${Math.round((s.end - s.start) / 60000)} min · ${done}/${ts.length} tasks · focus ${fmtFocus(avgFocus(cs))}` })),
+          el('div', {}, ...cs.map(pill)),
+          el('ul', { className: 'sess-tasks small' }, ...ts.map(t => el('li', { textContent: (t.done ? '✓ ' : '→ ') + t.text + (t.done ? '' : ' (pushed)') })))
+        );
+        if (cs.some(c => c.text || c.reason)) {
+          row.append(el('details', { className: 'log' },
+            el('summary', { textContent: 'Block-by-block' }),
+            el('ul', { className: 'block-log small' }, ...cs.map((c, i) => {
+              const bits = [`Block ${i + 1}`, ratingText(c)];
+              if (c.reason) bits.push(c.reason);
+              return el('li', {}, el('strong', { textContent: bits.join(' · ') }), c.text ? el('div', { textContent: c.text }) : '');
+            }))));
+        }
+        if (s.recall && s.recall.text) {
+          row.append(el('details', { className: 'log' },
+            el('summary', { textContent: 'What I recalled' + (s.recall.rating ? ` · ${s.recall.rating}` : '') }),
+            el('p', { className: 'small', textContent: s.recall.text })));
+        }
+        if (s.note) row.append(el('div', { className: 'muted small', textContent: '“' + s.note + '”' }));
+        list.append(row);
+      });
+    }
+
+    $('#clearHist').onclick = () => {
+      if (confirm('Delete all saved sessions in this browser? This can\'t be undone.')) { localStorage.setItem(KEY, '[]'); render(); }
+    };
+    // Update live if a session is saved in another tab.
+    window.addEventListener('storage', e => { if (e.key === KEY) render(); });
+    render();
+  })();
+  </script>
+</body>
+</html>

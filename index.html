@@ -4,178 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lock In — Study Checker</title>
-  <style>
-    :root {
-      --bg: #f7f6f2;
-      --card: #ffffff;
-      --text: #1f2328;
-      --muted: #6b7280;
-      --accent: #2f5d50;
-      --accent-soft: #e6efeb;
-      --warn: #b45309;
-      --warn-soft: #fdf3e6;
-      --bad: #9f3a38;
-      --bad-soft: #f8e9e8;
-      --border: #e5e3dc;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-    }
-    header, main { max-width: 760px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
-    header { padding-top: 48px; padding-bottom: 8px; }
-    header h1 { margin: 0; font-size: 2.25rem; letter-spacing: -0.02em; }
-    header p { margin: 4px 0 0; color: var(--muted); }
-    main { padding-bottom: 48px; }
-    section {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 24px 26px;
-      margin-top: 20px;
-    }
-    section > h2 {
-      margin: 0 0 8px;
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-    }
-    h3 { margin: 0 0 10px; font-size: 1.25rem; }
-    h4 { margin: 22px 0 8px; font-size: 0.95rem; }
-    .muted { color: var(--muted); }
-    .small { font-size: 0.875rem; }
-    .placeholder { color: var(--muted); font-style: italic; margin: 0; }
-    .hidden { display: none !important; }
-
-    .app {
-      margin-top: 16px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 22px;
-      background: #fcfcfa;
-    }
-    label.field { display: block; font-weight: 600; margin: 18px 0 8px; }
-    label.field:first-child { margin-top: 0; }
-    input[type=text], input[type=number], textarea {
-      font: inherit;
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #fff;
-      color: var(--text);
-    }
-    input:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-    .task-in { margin-bottom: 8px; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .row.split > * { flex: 1 1 160px; }
-    .num-wrap { display: flex; align-items: center; gap: 8px; }
-    .num-wrap input { width: 84px; }
-
-    button { font: inherit; cursor: pointer; }
-    .btn {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-weight: 600;
-    }
-    .btn:hover { border-color: #c9c6bb; }
-    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .btn.primary:hover { background: #264c42; }
-    .btn.big { width: 100%; padding: 14px; font-size: 1.05rem; margin-top: 22px; }
-    .btn.link { border: none; background: none; padding: 4px 0; color: var(--muted); font-weight: 500; text-decoration: underline; }
-    .chip {
-      border: 1px solid var(--border);
-      background: #fff;
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-weight: 500;
-    }
-    .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .err { color: var(--bad); margin: 10px 0 0; min-height: 1px; }
-
-    .bar { height: 10px; background: var(--accent-soft); border-radius: 999px; overflow: hidden; }
-    .bar .fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width 0.5s linear; }
-    .block-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
-    .time-readout { font-variant-numeric: tabular-nums; font-size: 1.1rem; font-weight: 600; margin-top: 8px; }
-
-    ul.tasks { list-style: none; padding: 0; margin: 18px 0 0; }
-    ul.tasks li { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: #fff; }
-    ul.tasks label { display: flex; gap: 12px; align-items: center; padding: 12px 14px; cursor: pointer; }
-    ul.tasks input { width: 18px; height: 18px; accent-color: var(--accent); }
-    ul.tasks label.done span { text-decoration: line-through; color: var(--muted); }
-
-    .answers { display: grid; gap: 10px; margin-top: 16px; }
-    .answer { text-align: left; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--border); background: #fff; }
-    .answer strong { display: block; font-size: 1.05rem; }
-    .answer span { color: var(--muted); font-size: 0.9rem; }
-    .answer.yes:hover { border-color: var(--accent); background: var(--accent-soft); }
-    .answer.mostly:hover { border-color: var(--warn); background: var(--warn-soft); }
-    .answer.no:hover { border-color: var(--bad); background: var(--bad-soft); }
-    .notice { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; margin-top: 12px; font-size: 0.9rem; }
-
-    .notif-box { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-top: 16px; background: #fff; }
-    .notif-box .row { margin-top: 8px; }
-    .btn.sm { padding: 7px 12px; font-size: 0.9rem; }
-    .status-on { color: var(--accent); font-weight: 600; }
-    .status-off { color: var(--warn); font-weight: 600; }
-    .status-bad { color: var(--bad); font-weight: 600; }
-    .counter { font-size: 0.85rem; color: var(--muted); text-align: right; margin-top: 4px; font-variant-numeric: tabular-nums; }
-    .counter.ok { color: var(--accent); font-weight: 600; }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    details.recall-log { margin-top: 4px; }
-    details.recall-log summary { cursor: pointer; color: var(--accent); font-size: 0.88rem; }
-    details.recall-log p { margin: 6px 0 0; white-space: pre-wrap; }
-
-    .break-clock { font-size: 3rem; font-weight: 700; font-variant-numeric: tabular-nums; margin: 6px 0 14px; color: var(--accent); }
-
-    .end-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-    .seg-btn { border: none; background: #fff; padding: 7px 12px; font-weight: 500; }
-    .seg-btn + .seg-btn { border-left: 1px solid var(--border); }
-    .seg-btn.on { background: var(--accent); color: #fff; }
-
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
-    .stat { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: #fff; }
-    .stat .v { font-size: 1.5rem; font-weight: 700; }
-    .stat .k { color: var(--muted); font-size: 0.85rem; }
-
-    .bars .b-row { display: grid; grid-template-columns: 130px 1fr 80px; gap: 10px; align-items: center; margin: 6px 0; font-size: 0.9rem; }
-    .bars .b-row .v { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
-
-    .sess { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
-    .sess:last-child { border-bottom: none; }
-    .dots { letter-spacing: 2px; }
-    .dot-yes { color: var(--accent); }
-    .dot-mostly { color: var(--warn); }
-    .dot-no { color: var(--bad); }
-
-    footer {
-      border-top: 1px solid var(--border);
-      text-align: center;
-      padding: 24px;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-    footer strong { color: var(--text); }
-    @media (max-width: 520px) {
-      section { padding: 20px 18px; }
-      .app { padding: 16px; }
-      .bars .b-row { grid-template-columns: 100px 1fr 64px; }
-    }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
     <h1>Lock In</h1>
     <p>A study-session check-in tool for finals.</p>
+    <nav class="topnav"><a href="history.html">Your history →</a></nav>
   </header>
 
   <main>
@@ -186,7 +21,7 @@
 
     <section id="solution">
       <h2>The Solution</h2>
-      <p>Write down what you want to finish, then work in focused blocks (30 minutes by default). When a block ends you hear a chime and answer one question: <strong>were you on task?</strong> Yes earns your full break, mostly earns half, and no restarts the block. When you finish, you write down what you learned from memory before wrapping up. Your answers build a history so you can see when and why you drift.</p>
+      <p>Write down what you want to finish, then work in focused blocks (30 minutes by default). When a block ends you hear a chime and <strong>rate your focus from 1 to 10</strong>. 8–10 earns your full break and a quick recap of what you got done. 5–7 earns a shorter break, and you note what distracted you and what you did once you locked back in. 1–4 means no break: you note what pulled you away and the block restarts. When you finish, you write down what you learned from memory before wrapping up.</p>
 
       <div class="app" aria-live="polite">
 
@@ -212,10 +47,11 @@
               <div class="num-wrap"><input id="workMin" type="number" min="1" max="180"><span class="muted small">min</span></div>
             </div>
             <div>
-              <label class="field" for="breakMin">Breaks</label>
+              <label class="field" for="breakMin">Full break</label>
               <div class="num-wrap"><input id="breakMin" type="number" min="1" max="60"><span class="muted small">min</span></div>
             </div>
           </div>
+          <p class="muted small" id="breakRule"></p>
 
           <label class="field">What kind of session? <span class="muted small">(optional)</span></label>
           <div class="row" id="labelChips"></div>
@@ -249,24 +85,27 @@
           <button type="button" class="btn" id="endEarly1">Wrap up session</button>
         </div>
 
-        <!-- CHECK-IN -->
+        <!-- CHECK-IN: rate first, then reflect -->
         <div id="v-checkin" class="hidden">
           <h3 id="ciTitle">Block done.</h3>
-          <p>Be honest. Were you on task?</p>
-          <div class="answers">
-            <button type="button" class="answer yes" data-a="yes"><strong>Yes</strong><span id="ciYes">Take your break</span></button>
-            <button type="button" class="answer mostly" data-a="mostly"><strong>Mostly</strong><span id="ciMostly">Shorter break</span></button>
-            <button type="button" class="answer no" data-a="no"><strong>No</strong><span>No break. The block restarts.</span></button>
+          <p>Be honest: how focused were you this block?</p>
+          <div class="rate-grid" id="rateGrid" role="group" aria-label="Focus rating 1 to 10"></div>
+          <div class="rate-legend">
+            <span>1–4: no break, block restarts</span>
+            <span>5–7: <span id="lgMid">3 min</span> break</span>
+            <span>8–10: <span id="lgHigh">5 min</span> break</span>
+          </div>
+          <div class="reflect hidden" id="reflect">
+            <div id="reasonWrap">
+              <label class="field" id="reasonLabel">What distracted you?</label>
+              <div class="row" id="reasonChips"></div>
+            </div>
+            <label class="field" for="blockText" id="textLabel">Quick recap: what did you get done this block?</label>
+            <textarea id="blockText" rows="3" maxlength="1000"></textarea>
+            <div class="counter" id="blockCount"></div>
+            <button type="button" class="btn primary big" id="ciGo" disabled>Start my break</button>
           </div>
           <p class="notice hidden" id="ciTimeUp">You've reached your planned session time. After this check-in you'll wrap up.</p>
-        </div>
-
-        <!-- REASON -->
-        <div id="v-reason" class="hidden">
-          <h3>No worries. What pulled you away?</h3>
-          <p class="muted">One tap. This is just for your history.</p>
-          <div class="row" id="reasonChips"></div>
-          <p><button type="button" class="btn link small" id="skipReason">Skip</button></p>
         </div>
 
         <!-- BREAK -->
@@ -286,10 +125,8 @@
           <p>Close your notes. From memory, write what you just studied: the main ideas, key terms, how things connect. Pretend you're explaining it to a friend.</p>
           <textarea id="recallText" rows="7" maxlength="4000" placeholder="Without looking: what do you remember?"></textarea>
           <div class="counter" id="recallCount">0 / 15 words</div>
-          <div id="recallRateBox">
-            <label class="field">Now check your notes. How much did you remember? <span class="muted small">(optional)</span></label>
-            <div class="row" id="rateChips"></div>
-          </div>
+          <label class="field">Now check your notes. How much did you remember? <span class="muted small">(optional)</span></label>
+          <div class="row" id="rateChips"></div>
           <button type="button" class="btn primary big" id="recallNext" disabled>Next: mark your tasks</button>
         </div>
 
@@ -308,23 +145,8 @@
         <div id="v-summary" class="hidden">
           <h3>Session saved.</h3>
           <div id="summaryBody"></div>
+          <p><a class="go" href="history.html">See your full history →</a></p>
           <button type="button" class="btn primary big" id="again">Start another session</button>
-        </div>
-      </div>
-
-      <div id="history">
-        <h4>Your history <span class="muted small">(saved in this browser only)</span></h4>
-        <p class="muted small" id="histEmpty">No sessions yet. Finish one and your stats show up here.</p>
-        <div id="histBody" class="hidden">
-          <div class="stats" id="histStats"></div>
-          <h4>On task by block</h4>
-          <p class="muted small">Does focus fade the longer you go?</p>
-          <div class="bars" id="byBlock"></div>
-          <h4>On task by session type</h4>
-          <div class="bars" id="byLabel"></div>
-          <h4>Recent sessions</h4>
-          <div id="recent"></div>
-          <p><button type="button" class="btn link small" id="clearHist">Clear history</button></p>
         </div>
       </div>
     </section>
@@ -345,10 +167,10 @@
     const DEFAULT_TITLE = 'Lock In — Study Checker';
     const LABELS = ['Between classes', 'Library', 'Late night', 'Other'];
     const REASONS = ['Phone', 'Word games', 'Social media', 'Snack / food', 'Talking to someone', 'Other'];
-    const VIEWS = ['setup', 'work', 'checkin', 'reason', 'break', 'recall', 'end', 'summary'];
-    const RATINGS = ['Got it all', 'Got most of it', 'Missed a lot'];
-    const MIN_WORDS = 15;
-    const wordCount = s => (s || '').trim().split(/\s+/).filter(Boolean).length;
+    const RECALL_RATINGS = ['Got it all', 'Got most of it', 'Missed a lot'];
+    const VIEWS = ['setup', 'work', 'checkin', 'break', 'recall', 'end', 'summary'];
+    const MIN_WORDS = 15;      // end-of-session recall
+    const BLOCK_WORDS = 5;     // per-block recap
 
     const $ = s => document.querySelector(s);
     const $$ = s => [...document.querySelectorAll(s)];
@@ -363,8 +185,19 @@
     };
     const fmtMin = m => (Number.isInteger(m) ? m : m.toFixed(1)) + ' min';
     const clampNum = (v, lo, hi, d) => { v = parseFloat(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
-    const score = a => a === 'yes' ? 1 : a === 'mostly' ? 0.5 : 0;
-    const pct = x => Math.round(x * 100) + '%';
+    const wordCount = s => (s || '').trim().split(/\s+/).filter(Boolean).length;
+
+    // Focus rating: 8–10 high, 5–7 mid, 1–4 low.
+    const bucket = n => n >= 8 ? 'high' : n >= 5 ? 'mid' : 'low';
+    const ANSWER = { high: 'yes', mid: 'mostly', low: 'no' };
+    // Sessions saved before the 1–10 rating used yes / mostly / no; give them a mid-range value.
+    const OLD_VALUE = { yes: 9, mostly: 6, no: 2.5 };
+    const OLD_BUCKET = { yes: 'high', mostly: 'mid', no: 'low' };
+    const focusVal = c => c.rating ?? OLD_VALUE[c.answer] ?? null;
+    const bucketOf = c => c.rating != null ? bucket(c.rating) : OLD_BUCKET[c.answer] || 'mid';
+    const avgFocus = list => { const v = list.map(focusVal).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+    const fmtFocus = x => x == null ? '—' : (Math.round(x * 10) / 10) + '/10';
+    const pill = c => el('span', { className: 'pill pill-' + bucketOf(c), textContent: c.rating != null ? String(c.rating) : ({ yes: '✓', mostly: '~', no: '✗' }[c.answer] || '?') });
 
     let settings = Object.assign({ plannedMin: 60, workMin: 30, breakMin: 5, label: '', showTime: false }, load(K.settings, {}));
     let sessions = load(K.sessions, []);
@@ -374,6 +207,16 @@
     let label = settings.label;
 
     const save = () => store(K.active, active);
+
+    // A session left mid-way by the older version (which asked "what pulled you away?" as its own step)
+    // just continues with the next block.
+    if (active && active.phase === 'reason') {
+      const now = Date.now();
+      active.block++; active.phase = 'work'; active.phaseStart = now; active.phaseEnd = now + active.workMin * 60000;
+      save();
+    }
+
+    const shortBreak = (b = active ? active.breakMin : settings.breakMin) => Math.max(1, Math.round(b * 0.6));
 
     // ---------- sound + notifications ----------
     let audio = null;
@@ -398,6 +241,7 @@
         o.start(t); o.stop(t + 1);
       });
     }
+
     // Service worker = system notifications that also work on Android Chrome,
     // stay on screen until you click them, and bring this tab back.
     let swReg = null;
@@ -451,6 +295,10 @@
       $$('#lenChips .chip').forEach(b => b.classList.toggle('on', !custom && +b.dataset.min === planned));
       $$('#labelChips .chip').forEach(b => b.classList.toggle('on', b.dataset.label === label));
     }
+    function paintBreakRule() {
+      const b = clampNum($('#breakMin').value, 1, 60, 5);
+      $('#breakRule').textContent = `Rate your focus after each block: 8–10 earns ${fmtMin(b)}, 5–7 earns ${fmtMin(shortBreak(b))}, 1–4 earns no break.`;
+    }
     function initSetup() {
       LABELS.forEach(l => {
         const b = el('button', { type: 'button', className: 'chip', textContent: l });
@@ -463,6 +311,8 @@
       if (![30, 60, 90, 120].includes(planned)) $('#customLen').value = planned;
       $('#workMin').value = settings.workMin;
       $('#breakMin').value = settings.breakMin;
+      $('#breakMin').oninput = paintBreakRule;
+      paintBreakRule();
       paintNotif();
       paintChips();
     }
@@ -497,9 +347,11 @@
       save(); render();
     }
     function workDone() {
-      active.phase = 'checkin'; save();
+      active.phase = 'checkin';
+      active.pending = { rating: null, reason: null, text: '' };
+      save();
       chime();
-      notify('Block done. Were you on task?', 'Come back and check in to earn your break.');
+      notify('Block done. How focused were you?', 'Come back and rate this block from 1 to 10.');
       render();
     }
     function nextBlock() { active.block++; startPhase('work', active.workMin); }
@@ -508,20 +360,27 @@
       notify('Break\'s over', `Your next ${fmtMin(active.workMin)} block just started.`);
       nextBlock();
     }
-    function answer(a) {
-      active.checkins.push({ t: Date.now(), block: active.block, answer: a, reason: null });
-      if (a === 'no') { active.phase = 'reason'; save(); render(); return; }
-      if (timeUp()) return toEnd();
-      startPhase('break', a === 'yes' ? active.breakMin : active.breakMin / 2);
+
+    function checkinValid() {
+      const p = active.pending, w = wordCount(p.text), bk = bucket(p.rating);
+      if (bk === 'high') return w >= BLOCK_WORDS;
+      if (bk === 'mid') return !!p.reason && w >= BLOCK_WORDS;
+      return !!p.reason || w > 0;
     }
-    function pickReason(r) {
-      const c = active.checkins[active.checkins.length - 1];
-      if (c) c.reason = r;
+    function submitCheckin() {
+      if (!active.pending || active.pending.rating == null || !checkinValid()) return;
+      const p = active.pending, bk = bucket(p.rating);
+      active.checkins.push({ t: Date.now(), block: active.block, rating: p.rating, answer: ANSWER[bk],
+                             reason: bk === 'high' ? null : p.reason, text: p.text.trim() });
+      active.pending = null;
+      $('#blockText').value = '';
       if (timeUp()) return toEnd();
-      nextBlock();
+      if (bk === 'low') return nextBlock();
+      startPhase('break', bk === 'high' ? active.breakMin : shortBreak());
     }
     function toEnd() {
       active.recall = active.recall || { text: '', rating: null };
+      active.pending = null;
       active.phase = 'recall'; save(); render();
       $('#recallText').focus();
     }
@@ -532,6 +391,7 @@
                     plannedMin: active.plannedMin, workMin: active.workMin, breakMin: active.breakMin,
                     tasks: active.tasks, checkins: active.checkins, note: $('#endNote').value.trim(),
                     recall: active.recall || null };
+      sessions = load(K.sessions, []);
       sessions.push(rec);
       store(K.sessions, sessions);
       active = null; save();
@@ -584,6 +444,50 @@
       });
       updateLive();
     }
+
+    const PROMPTS = {
+      high: { reason: '', text: 'Quick recap: what did you get done this block?', ph: 'e.g. Finished problems 1–8, reviewed depreciation methods' },
+      mid:  { reason: 'What distracted you?', text: 'Once you locked back in, what did you get done?', ph: 'e.g. Got through the first two sections of the reading' },
+      low:  { reason: 'What pulled you away?', text: 'Anything else about what got in the way? (optional)', ph: 'Optional' }
+    };
+    function renderCheckin() {
+      if (!active.pending) active.pending = { rating: null, reason: null, text: '' };
+      const p = active.pending;
+      $('#ciTitle').textContent = `Block ${active.block} done.`;
+      $('#lgMid').textContent = fmtMin(shortBreak());
+      $('#lgHigh').textContent = fmtMin(active.breakMin);
+      $('#ciTimeUp').classList.toggle('hidden', !timeUp());
+      $$('#rateGrid .rate-btn').forEach(b => b.classList.toggle('on', +b.dataset.n === p.rating));
+      $('#reflect').classList.toggle('hidden', p.rating == null);
+      document.title = '⏰ Check in!';
+      if (p.rating == null) return;
+      const bk = bucket(p.rating), pr = PROMPTS[bk];
+      $('#reasonWrap').classList.toggle('hidden', bk === 'high');
+      $('#reasonLabel').textContent = pr.reason;
+      $('#textLabel').textContent = pr.text;
+      $('#blockText').placeholder = pr.ph;
+      $$('#reasonChips .chip').forEach(b => b.classList.toggle('on', b.textContent === p.reason));
+      if ($('#blockText').value !== p.text) $('#blockText').value = p.text;
+      paintCheckinGo();
+    }
+    function paintCheckinGo() {
+      const p = active.pending, bk = bucket(p.rating), w = wordCount(p.text);
+      const go = $('#ciGo'), cnt = $('#blockCount');
+      go.disabled = !checkinValid();
+      go.textContent = timeUp() ? 'Wrap up session'
+        : bk === 'high' ? `Start my ${fmtMin(active.breakMin)} break`
+        : bk === 'mid' ? `Start my ${fmtMin(shortBreak())} break`
+        : 'Restart the block';
+      if (bk === 'low') {
+        cnt.textContent = p.reason || w ? '' : 'Pick what pulled you away to continue.';
+        cnt.classList.remove('ok');
+      } else {
+        const enough = w >= BLOCK_WORDS;
+        cnt.textContent = (enough ? `${w} words ✓` : `${w} / ${BLOCK_WORDS} words`) + (bk === 'mid' && !p.reason ? ' · pick a distraction above' : '');
+        cnt.classList.toggle('ok', enough && (bk !== 'mid' || !!p.reason));
+      }
+    }
+
     function paintRecall() {
       const n = wordCount(active.recall.text);
       const ok = n >= MIN_WORDS;
@@ -606,116 +510,71 @@
         box.append(el('div', { className: 'end-row' }, el('span', { textContent: t.text }), el('div', { className: 'seg' }, done, later)));
       });
     }
-    function topReason(checkins) {
-      const counts = {};
-      checkins.forEach(c => { if (c.answer === 'no' && c.reason) counts[c.reason] = (counts[c.reason] || 0) + 1; });
-      const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-      return top ? top[0] : null;
-    }
+    function stat(v, k) { return el('div', { className: 'stat' }, el('div', { className: 'v', textContent: v }), el('div', { className: 'k', textContent: k })); }
     function renderSummary(r) {
       const done = r.tasks.filter(t => t.done).length;
-      const n = a => r.checkins.filter(c => c.answer === a).length;
       const mins = Math.round((r.end - r.start) / 60000);
-      const top = topReason(r.checkins);
       const body = $('#summaryBody'); body.replaceChildren();
-      body.append(
-        el('div', { className: 'stats' },
-          stat(`${done}/${r.tasks.length}`, 'tasks done'),
-          stat(r.checkins.length ? pct(r.checkins.reduce((s, c) => s + score(c.answer), 0) / r.checkins.length) : '—', 'on task'),
-          stat(`${mins} min`, 'session length')),
-        el('p', { className: 'muted', textContent: `Check-ins: ${n('yes')} yes · ${n('mostly')} mostly · ${n('no')} no` + (top ? ` · biggest distraction: ${top}` : '') })
-      );
+      body.append(el('div', { className: 'stats' },
+        stat(`${done}/${r.tasks.length}`, 'tasks done'),
+        stat(fmtFocus(avgFocus(r.checkins)), 'average focus'),
+        stat(`${mins} min`, 'session length')));
+      if (r.checkins.length) body.append(el('p', {}, el('span', { className: 'muted', textContent: 'Block ratings: ' }), ...r.checkins.map(pill)));
       if (r.recall && r.recall.text) {
-        body.append(el('details', { className: 'recall-log', open: true },
+        body.append(el('details', { className: 'log', open: true },
           el('summary', { textContent: 'What you recalled' + (r.recall.rating ? ` (${r.recall.rating.toLowerCase()})` : '') }),
           el('p', { textContent: r.recall.text })));
       }
-    }
-    function stat(v, k) { return el('div', { className: 'stat' }, el('div', { className: 'v', textContent: v }), el('div', { className: 'k', textContent: k })); }
-    function barRow(name, value, n) {
-      const fill = el('div', { className: 'fill' }); fill.style.width = (value * 100) + '%';
-      return el('div', { className: 'b-row' }, el('span', { textContent: name }), el('div', { className: 'bar' }, fill),
-                el('span', { className: 'v', textContent: `${pct(value)} (${n})` }));
-    }
-    function renderHistory() {
-      const has = sessions.length > 0;
-      $('#histEmpty').classList.toggle('hidden', has);
-      $('#histBody').classList.toggle('hidden', !has);
-      if (!has) return;
-      const tasks = sessions.flatMap(s => s.tasks);
-      const cis = sessions.flatMap(s => s.checkins);
-      const avg = list => list.length ? list.reduce((s, c) => s + score(c.answer), 0) / list.length : null;
-      const top = topReason(cis);
-      $('#histStats').replaceChildren(
-        stat(String(sessions.length), 'sessions'),
-        stat(tasks.length ? pct(tasks.filter(t => t.done).length / tasks.length) : '—', 'tasks finished in-session'),
-        stat(cis.length ? pct(avg(cis)) : '—', 'on task (all check-ins)'),
-        stat(top || '—', 'top distraction')
-      );
-      const byBlock = {};
-      sessions.forEach(s => s.checkins.forEach((c, i) => { const k = i >= 3 ? 'Block 4+' : `Block ${i + 1}`; (byBlock[k] = byBlock[k] || []).push(c); }));
-      $('#byBlock').replaceChildren(...Object.keys(byBlock).sort().map(k => barRow(k, avg(byBlock[k]), byBlock[k].length)));
-      if (!cis.length) $('#byBlock').append(el('p', { className: 'muted small', textContent: 'No check-ins yet.' }));
-      const byLabel = {};
-      sessions.forEach(s => { const k = s.label || 'No label'; (byLabel[k] = byLabel[k] || []).push(...s.checkins); });
-      $('#byLabel').replaceChildren(...Object.entries(byLabel).filter(([, l]) => l.length).map(([k, l]) => barRow(k, avg(l), l.length)));
-      const recent = $('#recent'); recent.replaceChildren();
-      sessions.slice(-10).reverse().forEach(s => {
-        const d = new Date(s.start);
-        const when = d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' +
-                     d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-        const dots = el('span', { className: 'dots' }, ...s.checkins.map(c =>
-          el('span', { className: 'dot-' + c.answer, textContent: c.answer === 'yes' ? '●' : c.answer === 'mostly' ? '◐' : '○', title: c.answer + (c.reason ? ` (${c.reason})` : '') })));
-        const done = s.tasks.filter(t => t.done).length;
-        const line = el('div', {}, el('strong', { textContent: when }),
-          el('span', { className: 'muted', textContent: `${s.label ? ' · ' + s.label : ''} · ${Math.round((s.end - s.start) / 60000)} min · ${done}/${s.tasks.length} tasks · ` }), dots);
-        const row = el('div', { className: 'sess' }, line);
-        if (s.note) row.append(el('div', { className: 'muted small', textContent: '“' + s.note + '”' }));
-        if (s.recall && s.recall.text) {
-          row.append(el('details', { className: 'recall-log' },
-            el('summary', { textContent: 'What I recalled' + (s.recall.rating ? ` · ${s.recall.rating}` : '') }),
-            el('p', { className: 'small', textContent: s.recall.text })));
-        }
-        recent.append(row);
-      });
     }
 
     function render() {
       if (!active) {
         document.title = DEFAULT_TITLE;
         if (lastSummary) { renderSummary(lastSummary); show('summary'); } else show('setup');
-        renderHistory();
         return;
       }
       show(active.phase);
       if (active.phase === 'work') renderWork();
-      else if (active.phase === 'checkin') {
-        $('#ciTitle').textContent = `Block ${active.block} done.`;
-        $('#ciYes').textContent = `Take your ${fmtMin(active.breakMin)} break`;
-        $('#ciMostly').textContent = `Take a ${fmtMin(active.breakMin / 2)} break`;
-        $('#ciTimeUp').classList.toggle('hidden', !timeUp());
-        document.title = '⏰ Check in!';
-      } else if (active.phase === 'reason') document.title = '⏰ Check in!';
+      else if (active.phase === 'checkin') renderCheckin();
       else if (active.phase === 'break') updateLive();
       else if (active.phase === 'recall') { renderRecall(); document.title = '🧠 Recall · Lock In'; }
       else if (active.phase === 'end') { renderEnd(); document.title = 'Wrap up · Lock In'; }
-      renderHistory();
     }
 
     // ---------- wiring ----------
     initSetup();
     $('#startBtn').onclick = startSession;
     $('#testChime').onclick = () => { initAudio(); setTimeout(chime, 50); };
-    $('#timeToggle').onclick = () => { settings.showTime = !settings.showTime; store(K.settings, settings); renderWork(); };
-    $$('.answer').forEach(b => b.onclick = () => answer(b.dataset.a));
-    REASONS.forEach(r => $('#reasonChips').append(el('button', { type: 'button', className: 'chip', textContent: r, onclick: () => pickReason(r) })));
-    $('#skipReason').onclick = () => pickReason(null);
     $('#notifOn').onclick = askPermission;
     $('#notifTest').onclick = async () => {
       const ok = await notify('Lock In test', 'Notifications are working. This is what you\'ll see when a block ends.');
       if (!ok) $('#notifHelp').textContent = 'The test couldn\'t be sent. Check that your browser is allowed to show notifications in your computer\'s settings, and that Do Not Disturb is off.';
     };
-    RATINGS.forEach(r => $('#rateChips').append(el('button', { type: 'button', className: 'chip', textContent: r,
+    $('#timeToggle').onclick = () => { settings.showTime = !settings.showTime; store(K.settings, settings); renderWork(); };
+
+    for (let n = 1; n <= 10; n++) {
+      const b = el('button', { type: 'button', className: 'rate-btn ' + bucket(n), textContent: String(n) });
+      b.dataset.n = n;
+      b.setAttribute('aria-label', `${n} out of 10`);
+      b.onclick = () => {
+        const p = active.pending;
+        p.rating = n;
+        if (bucket(n) === 'high') p.reason = null;
+        save(); renderCheckin();
+        $('#blockText').focus();
+      };
+      $('#rateGrid').append(b);
+    }
+    REASONS.forEach(r => $('#reasonChips').append(el('button', { type: 'button', className: 'chip', textContent: r,
+      onclick: () => { const p = active.pending; p.reason = p.reason === r ? null : r; save(); renderCheckin(); } })));
+    $('#blockText').oninput = e => { active.pending.text = e.target.value; save(); paintCheckinGo(); };
+    $('#ciGo').onclick = submitCheckin;
+
+    $('#skipBreak').onclick = nextBlock;
+    $('#endEarly1').onclick = wrapUpEarly;
+    $('#endEarly2').onclick = wrapUpEarly;
+
+    RECALL_RATINGS.forEach(r => $('#rateChips').append(el('button', { type: 'button', className: 'chip', textContent: r,
       onclick: () => { active.recall.rating = active.recall.rating === r ? null : r; save(); paintRecall(); } })));
     $('#recallText').oninput = e => { active.recall.text = e.target.value; save(); paintRecall(); };
     $('#recallNext').onclick = () => {
@@ -723,15 +582,10 @@
       active.recall.text = active.recall.text.trim();
       active.phase = 'end'; save(); render();
     };
-    $('#skipBreak').onclick = nextBlock;
-    $('#endEarly1').onclick = wrapUpEarly;
-    $('#endEarly2').onclick = wrapUpEarly;
+
     $('#saveSession').onclick = saveSession;
     $('#discard').onclick = () => { if (confirm('Discard this session? It won\'t be saved to your history.')) { active = null; save(); render(); } };
     $('#again').onclick = () => { lastSummary = null; render(); $('#t1').focus(); };
-    $('#clearHist').onclick = () => {
-      if (confirm('Delete all saved sessions in this browser? This can\'t be undone.')) { sessions = []; store(K.sessions, sessions); render(); }
-    };
     document.addEventListener('visibilitychange', tick);
     setInterval(tick, 500);
     render();
